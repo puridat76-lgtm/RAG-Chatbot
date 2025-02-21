@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAG Chatbot</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css">
+    <style>
+        body {
+            background-color: #f4f4f9;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin: 0;
+        }
+        .chat-container {
+            width: 100%;
+            max-width: 650px;
+            background-color: white;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            border-radius: 20px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            height: 90vh;
+        }
+        .header {
+            background-color: #1E40AF;
+            color: white;
+            padding: 15px;
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+        }
+        .message-box {
+            flex-grow: 1;
+            overflow-y: auto;
+            padding: 20px;
+            background-color: #f9fafb;
+            border-bottom: 2px solid #e5e7eb;
+        }
+        .message {
+            padding: 12px 18px;
+            margin-bottom: 12px;
+            border-radius: 15px;
+            line-height: 1.6;
+            max-width: 80%;
+        }
+        .user-message {
+            background-color: #4CAF50;
+            color: white;
+            align-self: flex-end;
+            border-bottom-right-radius: 0;
+        }
+        .bot-message {
+            background-color: #E5E7EB;
+            color: #333;
+            align-self: flex-start;
+            border-bottom-left-radius: 0;
+        }
+        .input-container {
+            padding: 15px;
+            background-color: #fff;
+            border-top: 2px solid #e5e7eb;
+            display: flex;
+            align-items: center;
+        }
+        input[type="text"] {
+            flex-grow: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            margin-right: 12px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+        }
+        input[type="text"]:focus {
+            outline: none;
+            border: 2px solid #1E40AF;
+        }
+        button {
+            padding: 12px 20px;
+            background-color: #1E40AF;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        button:hover {
+            background-color: #1D4ED8;
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="header">
+            RAG Chatbot
+        </div>
+        <div class="message-box" id="messageBox">
+            <div class="message bot-message">ยินดีต้อนรับสู่แชทบอท RAG! ถามมาได้เลย 😊</div>
+        </div>
+        <div class="input-container">
+            <input type="text" id="query" placeholder="พิมพ์คำถามของคุณที่นี่..." autofocus>
+            <button onclick="submitQuery()">ส่ง</button>
+        </div>
+    </div>
+
+    <script>
+        function submitQuery() {
+            const queryInput = document.getElementById('query');
+            const query = queryInput.value.trim();
+            if (!query) return;
+
+            const messageBox = document.getElementById('messageBox');
+            const userMessage = document.createElement('div');
+            userMessage.className = 'message user-message';
+            userMessage.textContent = query;
+            messageBox.appendChild(userMessage);
+            queryInput.value = '';
+            messageBox.scrollTop = messageBox.scrollHeight;
+
+            fetch('/chat', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ query: query })
+            })
+            .then(response => response.json())
+            .then(data => {
+                const botMessage = document.createElement('div');
+                botMessage.className = 'message bot-message';
+                botMessage.textContent = data.answer;
+                messageBox.appendChild(botMessage);
+                messageBox.scrollTop = messageBox.scrollHeight;
+            })
+            .catch(error => {
+                console.error('เกิดข้อผิดพลาด:', error);
+            });
+        }
+    </script>
+</body>
+</html>
